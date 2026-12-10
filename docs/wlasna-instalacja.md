@@ -1,6 +1,6 @@
 # Własna instalacja
 
-Demo uruchom według README. Do własnych danych przygotuj oddzielny, pusty katalog:
+Demo uruchom według [szybkiego startu](../README.md#szybki-start). Do własnych danych przygotuj oddzielny, pusty katalog:
 
 ```bash
 python tools/init_local.py --data-dir .runtime/local
@@ -18,9 +18,9 @@ Profil `local` nie uruchamia harmonogramu skanowania. Profil `live` wymaga zmian
 
 ## Serwer
 
-Wzór jednostki: `deploy/community/monitor-osd-community.service`. Używa osobnego użytkownika, portu 8082, katalogu danych i środowiska Python. Przed startem utwórz konto usługi, środowisko i demo w docelowym katalogu; nadaj mu prawo zapisu wyłącznie do jego danych. Sprawdź dostęp do interpretera jako użytkownik usługi. Katalog kodu powinien pozostać tylko do odczytu.
+Skorzystaj z [jednostki systemd](../deploy/community/monitor-osd-community.service). Wzór uruchamia usługę na porcie 8082 jako odrębny użytkownik, z własnym katalogiem danych i środowiskiem Pythona. Przed startem utwórz konto usługi, środowisko i demo w docelowym katalogu; nadaj mu prawo zapisu wyłącznie do jego danych. Z konta usługi sprawdź dostęp do interpretera i odczyt plików wydania, w tym pulpitu SNUT i definicji scenariusza. Po rozpakowaniu upewnij się, że konto może przechodzić przez wszystkie katalogi wydania. Katalog kodu powinien pozostać tylko do odczytu.
 
-Domena demo musi wskazywać tę usługę. Ustaw publiczny adres w osobnym pliku środowiska; nie dodawaj haseł ani tokenów do Git. Monitoring gotowości powinien wymagać JSON `status = ready` pod `/health/ready`.
+Domena demo musi wskazywać tę usługę. Ustaw publiczny adres w osobnym pliku środowiska; nie dodawaj haseł ani tokenów do Git. Monitoring gotowości powinien wymagać odpowiedzi JSON z polem `"status": "ready"` pod `/health/ready`.
 
 ## Kopie i aktualizacje
 

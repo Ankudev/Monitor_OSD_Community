@@ -1,6 +1,6 @@
 # Zasady języka polskiego w aplikacji
 
-Ta reguła obowiązuje przy każdej kolejnej zmianie interfejsu i dokumentacji wyświetlanej przez aplikację.
+Zasady dotyczą autorskich tekstów w repozytorium i aplikacji, w tym instrukcji, opisów API, komentarzy, logów, zgłoszeń i wydań. Stosuj pisownię obowiązującą od 1 stycznia 2026 r. W razie wątpliwości sprawdź źródło. [Zasady pisowni Rady Języka Polskiego](https://rjp.pan.pl/zmiany-pisowni-2026-3/)
 
 ## Redakcja
 
@@ -18,7 +18,7 @@ Tekst powinien być poprawny gramatycznie, stylistycznie, interpunkcyjnie i orto
 
 Gdy opisujesz własną ukończoną zmianę w historii wydań, komunikacie commita lub propozycji zmian, użyj pierwszej osoby liczby pojedynczej w czasie przeszłym. W opisach właściciela projektu stosuj formę męską, np. "Dodałem zakładkę Historia". Opieraj opis na faktycznie wykonanej pracy. Zachowaj autorstwo cudzych zmian.
 
-Instrukcje i przyciski zachowują tryb właściwy dla polecenia. Komunikaty aplikacji opisują jej stan lub wynik operacji. W odnośniku do starszego commita można zredagować opis widoczny w dokumentacji. Adres, SHA i źródłowy komunikat należą do zapisu Git.
+W instrukcjach i na przyciskach stosuj formę polecenia, np. „Zapisz decyzję”. W opisach założeń właściciel może używać pierwszej osoby, np. „Projekt rozwijam…”. W opisach API i komunikatach podawaj działanie lub stan wprost. Komunikaty aplikacji opisują jej stan lub wynik operacji. W odnośniku do starszego commita można zredagować opis widoczny w dokumentacji. Adres, SHA i źródłowy komunikat należą do zapisu Git.
 
 ## Spójna terminologia
 
@@ -48,7 +48,7 @@ Instrukcje i przyciski zachowują tryb właściwy dla polecenia. Komunikaty apli
 | OSP | Operator systemu przesyłowego. Warstwa sieci PSE nie jest komunikatem OSD ani dowodem przyłączenia obiektu. |
 | Obiekt | Monitorowana lokalizacja w katalogu aplikacji. Jej identyfikator nie jest numerem PPE ani numerem licznika. |
 | Punkt obiektu | Współrzędne zapisane w katalogu. Same współrzędne nie identyfikują przyłącza ani PPE. |
-| PPE | Punkt poboru energii. Nie wyznaczamy go automatycznie z adresu, nazwy ani punktu na mapie. |
+| PPE | Punkt poboru energii. Aplikacja nie wyznacza go automatycznie z adresu, nazwy ani punktu na mapie. |
 | Licznik | Przyrząd pomiarowy; jego numer nie jest numerem PPE. Aplikacja nie odczytuje liczników energii elektrycznej. |
 | Przyłącze | Element fizycznego połączenia instalacji z siecią. Model dodatkowego toru zasilania nie potwierdza osobnego przyłącza ani niezależnego OSD. |
 | Dodatkowy tor zasilania | Jedna spójna etykieta pola `secondary_feed`. Opisuje zadeklarowane wyposażenie; nie określa topologii sieci ani aktualnej dostępności zasilania. |
@@ -62,9 +62,9 @@ Podstawy terminologii: [URE: dostarczanie energii i rola OSD](https://www.ure.go
 
 ## Daty, liczby i jednostki
 
-Daty w interfejsie wyświetlamy po polsku, w strefie `Europe/Warsaw`; wspólny zapis zawiera dzień, miesiąc, rok, godzinę i minuty. Techniczne daty API, logów i danych źródłowych zachowują wymagany format i strefę. Brak daty opisujemy jako brak danych, bez podstawiania bieżącego czasu.
+W interfejsie podawaj daty po polsku w strefie `Europe/Warsaw`. Zapis zawiera dzień, miesiąc, rok, godzinę i minuty. Sekundy dodaj, gdy pomagają rozróżnić kolejne zapisy. W API, logach i danych źródłowych zachowuj wymagany format i strefę. Brak daty oznacz jako brak danych.
 
-W liczbach prezentowanych przez aplikację stosujemy przecinek dziesiętny i odstęp przed symbolem jednostki, np. "2,5 kW". Zachowujemy oryginalną precyzję, jednostki i wartości danych operatora. Współrzędne przeznaczone do skopiowania, identyfikatory i przykłady API zachowują zapis techniczny. Nie zmieniamy nazw pobranych ze źródła.
+W interfejsie zapisuj liczby z przecinkiem dziesiętnym. Oddziel wartość od symbolu jednostki spacją. Przykładowe zapisy to 230 V, 16 A, 2,5 kW, 15 kWh i 110 kV. Zachowuj oryginalną precyzję, jednostki i wartości danych operatora. Współrzędne przeznaczone do skopiowania, identyfikatory i przykłady API zachowują zapis techniczny. Nie zmieniamy nazw pobranych ze źródła.
 
 ## Elementy chronione
 
@@ -74,11 +74,11 @@ Nie poprawiaj cudzych danych: komunikatów operatorów, nazw i adresów obiektó
 
 ## Liczniki i dostępność
 
-Stosuj poprawną odmianę: "1 obiekt", "2 obiekty", "5 obiektów", "12 obiektów", "22 obiekty". Nie utożsamiaj braku danych z zerem. Podpowiedzi i etykiety dla czytników ekranu również muszą być po polsku.
+Stosuj poprawną odmianę: "1 obiekt", "2 obiekty", "5 obiektów", "12 obiektów", "22 obiekty". Nie utożsamiaj braku danych z zerem. Podpowiedzi i etykiety dla czytników ekranu również muszą być po polsku. Nazwij działanie przycisku, a stan lub wynik przekaż w komunikacie. W widokach odświeżanych automatycznie zachowuj położenie fokusu.
 
 ## Kontrola przed publikacją
 
-Sprawdź zwykły widok, brak danych, błąd, ładowanie i rozwijane szczegóły. Obejrzyj interfejs na telefonie i komputerze. Przy redakcji instrukcji porównaj bloki kodu, odnośniki i wartości techniczne z wersją sprzed zmian. Tłumaczenia Homera stosuj podczas budowania przypiętej wersji; konfiguracja tłumaczeń powinna wykrywać zmianę oczekiwanych tekstów.
+Sprawdź zwykły widok, brak danych, błąd, ładowanie i rozwijane szczegóły. Obejrzyj interfejs na telefonie i komputerze. Przy redakcji instrukcji porównaj bloki kodu, odnośniki i wartości techniczne z wersją sprzed zmian. Tłumaczenia Homera wprowadzaj w wersjonowanych plikach integracji. Konfiguracja tłumaczeń powinna wykrywać zmianę oczekiwanych tekstów. Sprawdź kodowanie UTF-8 i zgodność wygenerowanego README ze źródłem.
 
 ## Nagłówki i nawigacja
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=Monitor OSD Community — demo
+Description=Monitor OSD Community (demo)
 After=network.target
 
 [Service]

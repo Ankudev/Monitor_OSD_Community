@@ -5,7 +5,7 @@
         <div class="osd-heading">
           <div>
             <p class="title is-4">{{ item.name }}</p>
-            <p class="subtitle is-6">Panel operacyjny monitorowanych lokalizacji</p>
+            <p class="subtitle is-6">Komunikaty OSD dla monitorowanych lokalizacji</p>
           </div>
           <div class="osd-actions">
             <button class="osd-refresh" type="button" :disabled="refreshPending" @click="refresh(true)">

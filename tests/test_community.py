@@ -1,4 +1,6 @@
 """Odbiór prawdziwej instancji demo: izolacja, publikacja i odtwarzanie."""
+import csv
+import io
 import json
 import tempfile
 from datetime import datetime, timedelta, timezone
@@ -139,6 +141,17 @@ class CommunityTests(AioHTTPTestCase):
         self.assertEqual(response.status, 200)
         self.assertIn('data_mode', await response.text())
         self.assertIn(community.NOTICE, await response.text())
+
+    async def test_object_csv_identifies_synthetic_catalog_license(self):
+        response = await self.client.get('/api/v1/export.csv?dataset=objects')
+        self.assertEqual(response.status, 200)
+        rows = list(csv.DictReader(io.StringIO(await response.text(encoding='utf-8-sig'))))
+        self.assertEqual(len(rows), 16)
+        for row in rows:
+            self.assertEqual(row['catalog_license'], 'MIT')
+            self.assertEqual(row['catalog_license_url'], community.PROJECT_LICENSE_URL)
+            self.assertEqual(row['catalog_disclaimer'], community.NOTICE)
+            self.assertEqual(row['data_mode'], 'demo')
 
     async def test_openapi_uses_extension_fields_for_demo(self):
         response = await self.client.get('/api/v1/openapi.json')

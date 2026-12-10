@@ -2,7 +2,7 @@
 
 Rozwijam Monitor OSD Community jako otwarty projekt do śledzenia komunikatów o awariach i planowanych przerwach w dostarczaniu energii elektrycznej. Silnik obsługuje formaty pięciu operatorów systemów dystrybucyjnych (OSD). Są to PGE Dystrybucja, TAURON Dystrybucja, ENERGA-OPERATOR, ENEA Operator i Stoen Operator.
 
-**Demo online (dane symulowane, `v0.1.3-alpha`):** [osd-demo.bieda.it](https://osd-demo.bieda.it/) | [Wydanie `v0.1.3-alpha`](https://github.com/Ankudev/Monitor_OSD_Community/releases/tag/v0.1.3-alpha) | [Historia zmian](CHANGELOG.md)
+**Demo online z danymi symulowanymi** [osd-demo.bieda.it](https://osd-demo.bieda.it/) | [Paczka wydania `v0.1.3-alpha`](https://github.com/Ankudev/Monitor_OSD_Community/releases/tag/v0.1.3-alpha) | [Historia zmian](CHANGELOG.md)
 
 **Wersja `0.2.0-alpha` domyślnie działa w profilu demonstracyjnym i pokazuje zdarzenia symulowane.** Projekt nie jest oficjalnym serwisem operatorów. Dopasowanie komunikatu nie jest pomiarem napięcia ani potwierdzeniem braku zasilania. Nie podejmuj na tej podstawie decyzji dotyczących bezpieczeństwa pracy przy instalacji elektrycznej.
 
@@ -15,7 +15,7 @@ Rozwijam Monitor OSD Community jako otwarty projekt do śledzenia komunikatów o
 5. Pulpit SNUT oparty na Homerze
 6. W samodzielnej instalacji także chroniona edycja katalogu i decyzje o publikacji poszczególnych pól
 
-W scenariuszu demonstracyjnym pozostawiłem sześć lokalizacji bez przypisanych zdarzeń. Pusty widok jest częścią symulacji i nie potwierdza stanu zasilania. Użyłem syntetycznych kodów miejscowości i orientacyjnych punktów na mapie. Zasady i pochodzenie danych opisałem w [scenariuszu demo](examples/demo/README.md).
+Wśród 16 miejscowości sześć nie ma przypisanych komunikatów. Pusty widok jest częścią symulacji i nie potwierdza stanu zasilania. Użyłem syntetycznych kodów miejscowości i orientacyjnych punktów na mapie. Zasady i pochodzenie danych opisałem w [scenariuszu demo](examples/demo/README.md).
 
 ## Szybki start
 
@@ -52,7 +52,7 @@ python tools/init_demo.py --data-dir .runtime/drugie-demo
 python app.py --profile demo --data-dir .runtime/drugie-demo --port 8081
 ```
 
-Otwórz Przebieg symulacji z banera demo. Co 15 minut rozpoczyna się kolejny cykl syntetycznego komunikatu, a restart wznawia zapisany przebieg. Historia tych cykli jest przechowywana przez 7 dni. Zmiana profilu wymaga osobnego katalogu danych.
+W banerze demo wybierz **Zobacz przebieg symulacji**. Kolejny cykl syntetycznego komunikatu rozpoczyna się co 15 minut. Po ponownym uruchomieniu aplikacja wznawia zapisany przebieg. Historia tych cykli jest przechowywana przez 7 dni. Zmiana profilu wymaga osobnego katalogu danych.
 
 ## Profile i dane
 
@@ -82,7 +82,7 @@ Po uruchomieniu aplikacji pulpit jest dostępny pod `/snut/`. Paczki wydań zawi
 
 ## Instalacja z paczki wydania
 
-Pobierz archiwum `.tgz` z zakładki Releases repozytorium. Porównaj sumę kontrolną SHA-256 archiwum z wartością podaną przy załączniku. Rozpakuj archiwum do pustego katalogu. W tym katalogu utwórz środowisko wirtualne Pythona, zainstaluj zależności z `requirements.txt`, uruchom `tools/init_demo.py`, a następnie `app.py`, używając poleceń z szybkiego startu. Pomiń klonowanie repozytorium. Paczka zawiera gotowy katalog `snut/`, który aplikacja wybiera automatycznie.
+Pobierz archiwum `.tgz` z wybranego wydania na GitHubie. Paczka zawiera wersję oznaczoną przy wydaniu, a demo online podaje bieżącą wersję w `/api/community`. Porównaj sumę kontrolną SHA-256 archiwum z wartością podaną przy załączniku. Rozpakuj archiwum do pustego katalogu. W tym katalogu utwórz środowisko wirtualne Pythona, zainstaluj zależności z `requirements.txt`, uruchom `tools/init_demo.py`, a następnie `app.py`, używając poleceń z szybkiego startu. Pomiń klonowanie repozytorium. Paczka zawiera gotowy katalog `snut/`, który aplikacja wybiera automatycznie.
 
 ## API i kontrola stanu
 

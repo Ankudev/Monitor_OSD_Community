@@ -10,6 +10,7 @@ from aiohttp import web
 NOTICE = 'Dane demonstracyjne. Nie są rzeczywistymi komunikatami o przerwach w zasilaniu.'
 SCENARIO_EVENT_PREFIX = "community-scenario-"
 SCENARIO_ERROR = web.AppKey("demo_scenario_error", dict)
+PROJECT_LICENSE_URL = 'https://github.com/Ankudev/Monitor_OSD_Community/blob/main/LICENSE'
 PROFILES = ('demo', 'local', 'live')
 
 

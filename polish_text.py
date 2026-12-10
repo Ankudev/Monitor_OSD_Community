@@ -2,7 +2,7 @@
 
 
 def count(value: int | None, forms):
-    """Zwraca liczbę i jedną z form: pojedyncza, mnoga od 2 do 4, mnoga 5 i więcej."""
+    """Dobiera formę rzeczownika do liczby. Obsługuje wyjątki dla końcówek od 12 do 14."""
     if value is None:
         return f"— {forms[2]}"
     if value == 1:

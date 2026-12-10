@@ -44,7 +44,7 @@ async function update() {
         " Termin od " + clock.format(new Date(after.start_at)) + " do " +
         clock.format(new Date(after.stop_at)) + "." : "";
       const explanation = after.match_explanation?.basis === "proximity" ?
-        " Dopasowanie opiera się na bliskości orientacyjnego punktu. Zasięg przerwy wymaga sprawdzenia." : "";
+        " Dopasowanie opiera się na bliskości orientacyjnego punktu. Sprawdź, czy podany zasięg obejmuje obiekt." : "";
       row.textContent = label + ". Zapis " + clock.format(new Date(entry.recorded_at)) + "." + dates + explanation;
       return row;
     }));

@@ -959,7 +959,15 @@ async def export_csv_handler(request):
         return _error(request, 400, "invalid_query", str(error))
     rows = public_data(rows)
     if dataset == 'objects':
-        rows = [dict(row, catalog_source='Pochodzenie i licencje opisano osobno dla pól w provenance.', catalog_source_url='/readme', catalog_license='Zależna od źródła pola', catalog_license_url='https://creativecommons.org/licenses/by/4.0/', catalog_disclaimer='CC BY 4.0 dotyczy danych tekstowych RadioPolski. Dane mogą zawierać błędy i braki.') for row in rows]
+        demo = context["config"]()["profile"] == "demo"
+        metadata = {
+            'catalog_source': 'Autorski katalog demonstracyjny' if demo else 'Pochodzenie opisano przy polach w provenance.',
+            'catalog_source_url': '/readme',
+            'catalog_license': 'MIT' if demo else 'Zależna od źródła pola',
+            'catalog_license_url': community.PROJECT_LICENSE_URL if demo else '',
+            'catalog_disclaimer': community.NOTICE if demo else 'Zakres publikacji i licencję sprawdź w pochodzeniu pola.',
+        }
+        rows = [dict(row, **metadata) for row in rows]
     columns = sorted({key for row in rows for key in row})
     output = io.StringIO(newline="")
     writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")

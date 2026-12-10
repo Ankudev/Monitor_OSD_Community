@@ -32,7 +32,7 @@
   ],
   "src/components/GetStarted.vue": [
     ["No configuration found!", "Nie znaleziono konfiguracji."],
-    ["Check out the documentation to start building your dashboard.", "Sprawdź dokumentację, aby skonfigurować pulpit."],
+    ["Check out the documentation to start building your dashboard.", "Skonfiguruj pulpit według instrukcji."],
     ["Get started →", "Instrukcja konfiguracji →"]
   ],
   "src/components/services/_error.vue": [
