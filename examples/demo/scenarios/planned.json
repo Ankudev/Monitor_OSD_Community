@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "object_id": "demo-wroclaw",
+  "cycle_seconds": 900,
+  "retention_days": 7,
+  "message": {
+    "type": "2",
+    "description": "SYMULACJA: planowana przerwa w dostarczaniu energii"
+  },
+  "steps": [
+    {"offset": 0, "name": "Ogłoszenie", "start_offset": 240, "revoked": false},
+    {"offset": 120, "name": "Zmiana terminu", "start_offset": 300, "revoked": false},
+    {"offset": 300, "name": "Początek przedziału", "start_offset": 300, "revoked": false},
+    {"offset": 540, "name": "Odwołanie", "start_offset": 300, "revoked": true},
+    {"offset": 660, "name": "Niepełny odczyt", "incomplete": true},
+    {"offset": 780, "name": "Koniec publikacji"}
+  ]
+}

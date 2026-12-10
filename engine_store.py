@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from copy import deepcopy
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from event_history import snapshot_event, _utc, parse_event_datetime
 
@@ -289,6 +289,18 @@ class EngineStore:
                 (revision, state.get("saved_at"), encoded, _utc_now()),
             )
             _insert_changes(connection, history_records, revision)
+            scenario = state.get('demo_scenario') if state.get('demo') is True else None
+            if scenario:
+                from community import SCENARIO_EVENT_PREFIX
+                cutoff = datetime.fromisoformat(state['saved_at']) - timedelta(days=scenario['retention_days'])
+                deleted = connection.execute(
+                    "DELETE FROM event_changes WHERE source='pge' AND event_id GLOB ? AND recorded_at < ?",
+                    (f'pge:{SCENARIO_EVENT_PREFIX}*:object:*', history_time(cutoff)),
+                )
+                if deleted.rowcount:
+                    latest = connection.execute('SELECT change_id FROM event_changes ORDER BY sequence DESC LIMIT 1').fetchone()
+                    connection.execute("UPDATE schema_meta SET value=CAST(value AS INTEGER)+1 WHERE key='archive_revision'")
+                    connection.execute("UPDATE schema_meta SET value=? WHERE key='archive_last_change_id'", (latest[0] if latest else '',))
             if notification_jobs:
                 queue.insert_jobs(connection, notification_jobs)
             if failpoint == "before_commit":
@@ -378,14 +390,14 @@ class EngineStore:
         return revision
 
     def read_history(self, *, limit=50, offset=0, source=None, object_id=None, start=None, stop=None,
-                     departures_only=False, include_state=False, publication_filter=None, latest_per_event=False):
+                     departures_only=False, include_state=False, publication_filter=None, latest_per_event=False, event_id=None):
         with closing(_read_connection(self.database_path)) as connection:
             connection.execute('BEGIN')
             meta, row = _validate_database(connection)
             if meta['schema_version'] not in {'2', '3'}:
                 raise EngineStoreError('Historia wymaga schematu 2')
             conditions, values = [], []
-            for column, value in [('source', source), ('object_id', object_id)]:
+            for column, value in [('source', source), ('object_id', object_id), ('event_id', event_id)]:
                 if value is not None:
                     conditions.append(column + '=?'); values.append(value)
             if start is not None:

@@ -1,7 +1,7 @@
 """Odbiór prawdziwej instancji demo: izolacja, publikacja i odtwarzanie."""
 import json
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -37,15 +37,67 @@ class CommunityTests(AioHTTPTestCase):
 
     async def test_demo_scenario_uses_real_event_contract_and_planned_filters(self):
         events = (await (await self.client.get('/api/v1/events?view=full')).json())['items']
-        self.assertEqual(len(events), 10)
+        self.assertEqual(len(events), 11)
         self.assertEqual({event['type'] for event in events}, {'outage', 'planned_outage'})
         self.assertEqual(sum(event['time_phase'] == 'closed' for event in events), 4)
         for event in events:
             self.assertEqual(event['match_evidence']['scope'], 'candidate')
             self.assertFalse(event['match_evidence']['point_confirmed'])
-            self.assertEqual(event['match_explanation']['basis'], 'locality')
+            self.assertIn(event['match_explanation']['basis'], {'locality', 'proximity'})
         planned = await (await self.client.get('/api/v1/events?type=planned_outage&time_phase=upcoming')).json()
-        self.assertEqual(planned['total'], 2)
+        self.assertEqual(planned['total'], 3)
+
+    async def test_scenario_reuses_engine_and_exports_history(self):
+        state = self.app[app.STATE_KEY]
+        position = state['demo_scenario']
+        anchor = datetime.fromisoformat(position['cycle_started_at'])
+        event_id = position['event_id']
+        for offset in (120, 300, 540, 660, 780):
+            timestamp = anchor + timedelta(seconds=offset)
+            await refresh(self.root, now=timestamp, application=self.app)
+            revision = self.app[app.STORAGE_STATUS_KEY]['revision']
+            await refresh(self.root, now=timestamp, application=self.app)
+            self.assertEqual(self.app[app.STORAGE_STATUS_KEY]['revision'], revision)
+            if offset == 660:
+                self.assertFalse(state['demo_scenario']['complete'])
+                self.assertTrue(state['events'][event_id]['revoked'])
+        response = await self.client.get('/api/v1/history', params={'event_id': event_id})
+        data = await response.json()
+        self.assertEqual([row['action'] for row in data['items']], ['cancelled', 'updated', 'new'])
+        self.assertTrue(data['demo'])
+        self.assertNotIn(event_id, state['events'])
+        csv = await self.client.get('/api/v1/export.csv', params={'dataset': 'history', 'event_id': event_id})
+        self.assertEqual(csv.status, 200)
+        self.assertIn('data_mode', await csv.text())
+        self.assertIn('cancelled', await csv.text())
+        # Retencja dotyczy tylko historii nowych przebiegów.
+        await refresh(self.root, now=anchor + timedelta(days=8), application=self.app)
+        store = self.app[app.ENGINE_STORE_KEY]
+        self.assertEqual(store.read_history(event_id=event_id)['total'], 0)
+        self.assertEqual(store.read_history()['total'], 11)
+
+    async def test_scenario_retries_after_failed_commit_and_resumes_from_sqlite(self):
+        from engine_store import EngineStoreError
+
+        store = self.app[app.ENGINE_STORE_KEY]
+        original, revision = store.load_current()
+        position = original['demo_scenario']
+        due = datetime.fromisoformat(position['cycle_started_at']) + timedelta(seconds=120)
+        write = store.write_state
+
+        async def fail_before_commit(state, **kwargs):
+            return await write(state, failpoint='before_commit', **kwargs)
+
+        with patch.object(store, 'write_state', side_effect=fail_before_commit):
+            with self.assertRaises(EngineStoreError):
+                await refresh(self.root, now=due, application=self.app)
+        self.assertEqual(store.load_current(), (original, revision))
+        await refresh(self.root, now=due, application=self.app)
+        committed, saved_revision = store.load_current()
+        self.assertEqual(committed['demo_scenario']['run_id'], position['run_id'])
+        self.assertEqual(committed['demo_scenario']['step'], 1)
+        await refresh(self.root, now=due)
+        self.assertEqual(store.load_current(), (committed, saved_revision))
 
     async def test_edits_import_scan_login_and_raw_data_are_blocked(self):
         for method, path in [('POST', '/api/admin/login'), ('POST', '/api/objects'),
@@ -100,7 +152,7 @@ class CommunityTests(AioHTTPTestCase):
         self.assertEqual({key: value for key, value in document.items() if not key.startswith('x-osd-')}, original)
 
     async def test_html_labels_demo_without_javascript_or_metadata_request(self):
-        for path in ['/', '/readme', '/api-docs/', '/examples/locations.html', '/examples/osd-display.html', '/examples/history.html']:
+        for path in ['/', '/scenariusz', '/readme', '/api-docs/', '/examples/locations.html', '/examples/osd-display.html', '/examples/history.html']:
             response = await self.client.get(path)
             self.assertEqual(response.status, 200, path)
             self.assertIn('id="community-demo-notice"', await response.text(), path)
@@ -145,7 +197,7 @@ class CommunityTests(AioHTTPTestCase):
                         await refresh(root, now=now, application=application)
                         self.assertEqual(set(application[app.STATE_KEY]['events']), ids)
                         self.assertEqual(application[app.ENGINE_STORE_KEY].read_history(limit=1)['total'], count)
-                        self.assertEqual(application[app.STATE_KEY]['saved_at'], now.isoformat())
+                        self.assertGreater(datetime.fromisoformat(application[app.STATE_KEY]['saved_at']), now)
                     self.assertNotIn(app.SESSION_KEY, application)
                     self.assertNotIn(app.NOTIFICATION_WORKER_KEY, application)
                 finally:

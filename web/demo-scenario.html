@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Przebieg symulacji | Monitor OSD Community</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/readme.css">
+  <link rel="stylesheet" href="/static/app-header.css">
+  <script defer src="/static/demo-scenario.js?v=0.2.0-alpha"></script>
+</head>
+<body>
+  <main class="readme-main">
+    <article class="readme-card">
+      <nav aria-label="Widoki demo">
+        <a href="/">Mapa i katalog</a> · <a href="/snut/">SNUT</a> · <a href="/readme">README</a>
+      </nav>
+      <h1>Przebieg symulacji</h1>
+      <p>Śledź zmiany przykładowego komunikatu dla Wrocławia. Przebieg powtarza się co 15 minut.</p>
+      <p id="scenario-status" role="status">Odczytuję aktualny etap.</p>
+      <p><button id="scenario-refresh" type="button">Odśwież</button></p>
+      <h2>Historia komunikatu</h2>
+      <ol id="scenario-history"></ol>
+      <p id="scenario-links" hidden><a id="scenario-object">Obiekt na mapie</a> · <a id="scenario-json">Historia w JSON</a> · <a id="scenario-csv">Pobierz historię CSV</a></p>
+    </article>
+  </main>
+</body>
+</html>
