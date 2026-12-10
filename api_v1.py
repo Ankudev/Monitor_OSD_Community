@@ -852,7 +852,7 @@ def _history_metadata(result):
 async def history_handler(request):
     context = request.app[API_CONTEXT_KEY]
     try:
-        query = _params(request, {"object_id", "source", "from", "to", "limit", "offset", "snapshot_id", "latest_per_event"})
+        query = _params(request, {"object_id", "source", "from", "to", "limit", "offset", "snapshot_id", "latest_per_event", "event_id"})
         if query.get('latest_per_event', '0') not in {'0', '1'}:
             raise ValueError('Parametr latest_per_event musi mieć wartość 0 albo 1')
         limit, offset = _limit_offset(query)
@@ -864,6 +864,7 @@ async def history_handler(request):
             raise ValueError('Parametr from musi określać czas wcześniejszy niż parametr to')
         filters = {'source': query.get('source') or None, 'object_id': query.get('object_id') or None,
                    'start': history_time(start), 'stop': history_time(stop),
+                   'event_id': query.get('event_id') or None,
                    'latest_per_event': query.get('latest_per_event', '0') == '1'}
         result = await asyncio.to_thread(context['engine_store'].read_history, limit=limit, offset=offset, publication_filter=_history_filter(context), **filters)
         snapshot = _history_snapshot(result, filters)
@@ -938,14 +939,17 @@ async def export_csv_handler(request):
     context = request.app[API_CONTEXT_KEY]
     history = None
     try:
-        query = _params(request, {"dataset"})
+        query = _params(request, {"dataset", "event_id"})
         dataset = query.get("dataset", "events")
+        if query.get("event_id") and dataset != "history":
+            raise ValueError("Parametr event_id wymaga dataset=history")
         if dataset == "events":
             rows = [_event(context, event, "full") for event in _events(context)]
         elif dataset == "objects":
             rows = [_object(item, "full") for item in context["objects"]()]
         elif dataset == "history":
-            history = await asyncio.to_thread(context['engine_store'].read_history, limit=200, departures_only=True, publication_filter=_history_filter(context))
+            history = await asyncio.to_thread(context['engine_store'].read_history, limit=200, departures_only=not query.get('event_id'),
+                                              event_id=query.get('event_id') or None, publication_filter=_history_filter(context))
             rows = history['items']
         else:
             raise ValueError("dataset musi mieć wartość events, objects albo history")

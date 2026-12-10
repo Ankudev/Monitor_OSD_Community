@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.2.0-alpha
+
+Dodałem 15-minutowy przebieg symulacji. Syntetyczny komunikat przechodzi przez normalizację, dopasowanie i zapis historii. Możesz prześledzić zmianę terminu i odwołanie oraz pobrać historię wybranego komunikatu. Nowe wpisy scenariusza są przechowywane przez 7 dni.
+
 ## 0.1.3-alpha
 
 Zapewniłem odczyt stanu silnika z jednej migawki SQLite. Równoległy zapis historii nie powoduje już pozornej niespójności archiwum. Dodałem osobne komunikaty diagnostyczne dla przekroczenia limitu czasu, błędu odczytu i niedostępności polityki publikacji.

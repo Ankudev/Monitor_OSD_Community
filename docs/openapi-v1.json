@@ -405,6 +405,14 @@
         "summary": "Archiwum zmian w SQLite. Maksymalnie 200 wpisów na stronę.",
         "parameters": [
           {
+            "name": "event_id",
+            "in": "query",
+            "description": "Identyfikator dopasowanego komunikatu, zwracany jako event_id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "$ref": "#/components/parameters/limit"
           },
           {
@@ -520,6 +528,14 @@
         "summary": "Eksport CSV",
         "parameters": [
           {
+            "name": "event_id",
+            "in": "query",
+            "description": "Identyfikator komunikatu. Wymaga dataset=history i zwraca wszystkie rodzaje zmian tego komunikatu.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "dataset",
             "in": "query",
             "schema": {
@@ -535,7 +551,7 @@
         ],
         "responses": {
           "200": {
-            "description": "CSV; dataset=history to do 200 ostatnich wpisów o zakończeniu publikacji lub dopasowania komunikatu; nagłówki X-History-Total, X-History-Truncated i Link opisują ograniczenie"
+            "description": "CSV. dataset=history obejmuje do 200 wpisów. Bez event_id zwraca zmiany związane z zakończeniem publikacji lub dopasowania. Z event_id zwraca wszystkie rodzaje zmian wskazanego komunikatu."
           }
         }
       }

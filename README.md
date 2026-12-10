@@ -4,7 +4,7 @@ Rozwijam Monitor OSD Community jako otwarty projekt do śledzenia komunikatów o
 
 **Demo online (dane symulowane, `v0.1.3-alpha`):** [osd-demo.bieda.it](https://osd-demo.bieda.it/) | [Wydanie `v0.1.3-alpha`](https://github.com/Ankudev/Monitor_OSD_Community/releases/tag/v0.1.3-alpha) | [Historia zmian](CHANGELOG.md)
 
-**Wersja `0.1.3-alpha` domyślnie działa w profilu demonstracyjnym i pokazuje zdarzenia symulowane.** Projekt nie jest oficjalnym serwisem operatorów. Dopasowanie komunikatu nie jest pomiarem napięcia ani potwierdzeniem braku zasilania. Nie podejmuj na tej podstawie decyzji dotyczących bezpieczeństwa pracy przy instalacji elektrycznej.
+**Wersja `0.2.0-alpha` domyślnie działa w profilu demonstracyjnym i pokazuje zdarzenia symulowane.** Projekt nie jest oficjalnym serwisem operatorów. Dopasowanie komunikatu nie jest pomiarem napięcia ani potwierdzeniem braku zasilania. Nie podejmuj na tej podstawie decyzji dotyczących bezpieczeństwa pracy przy instalacji elektrycznej.
 
 ## Co można zobaczyć
 
@@ -52,7 +52,7 @@ python tools/init_demo.py --data-dir .runtime/drugie-demo
 python app.py --profile demo --data-dir .runtime/drugie-demo --port 8081
 ```
 
-Terminy scenariusza odnawiają się przy uruchomieniu i podczas pracy demo. Historia początkowa pozostaje oznaczona jako symulacja. Zmiana profilu wymaga osobnego katalogu danych.
+Otwórz Przebieg symulacji z banera demo. Co 15 minut rozpoczyna się kolejny cykl syntetycznego komunikatu, a restart wznawia zapisany przebieg. Historia tych cykli jest przechowywana przez 7 dni. Zmiana profilu wymaga osobnego katalogu danych.
 
 ## Profile i dane
 
@@ -75,7 +75,7 @@ Do zbudowania pulpitu potrzebujesz Gita, Node.js 22 i Corepacka. Narzędzie pobi
 ```bash
 python -m pip install -r requirements-dev.txt
 npm install --global corepack@0.34.6
-python tools/build_snut.py --release-id community-0.1.3-alpha
+python tools/build_snut.py --release-id community-0.2.0-alpha
 ```
 
 Po uruchomieniu aplikacji pulpit jest dostępny pod `/snut/`. Paczki wydań zawierają gotowy pulpit. Jeśli w instalacji ze źródeł pulpit nie został zbudowany, strona SNUT wyświetla komunikat o niedostępności. Mapa i API mogą nadal działać.

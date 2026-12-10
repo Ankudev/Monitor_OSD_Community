@@ -12,6 +12,7 @@
               {{ refreshPending ? "Odświeżanie widoku…" : "Odśwież widok" }}
             </button>
             <a class="osd-map-link" :href="item.url || '/'">Mapa</a>
+            <a v-if="status?.demo" class="osd-map-link" href="/scenariusz">Przebieg symulacji</a>
           </div>
         </div>
 

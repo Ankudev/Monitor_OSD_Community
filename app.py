@@ -1536,6 +1536,37 @@ async def matched_current_catalog(app, source, source_events, config):
     raise CatalogChangedError("Lista obiektów zmieniała się podczas dopasowania. Spróbuję w następnym skanie.")
 
 
+def scan_history(previous, current, departures, baseline, changed, saved_at):
+    history_records = []
+    notification_changes = set()
+    for key, event in sorted(current.items()):
+        if event.get('verification_pending'):
+            continue
+        old = previous.get(key)
+        if baseline or str(event.get('object_id')) in changed:
+            history_records.append(history_record('snapshot', event, None, saved_at, 'baseline'))
+        elif old is None:
+            action = 'cancelled' if event.get('revoked') else 'new'
+            history_records.append(history_record(action, event, None, saved_at))
+            notification_changes.add(key)
+        else:
+            candidate = history_record('cancelled' if event.get('revoked') and not old.get('revoked') else 'updated',
+                                       event, old, saved_at)
+            source_changed = source_signature(candidate['before']) != source_signature(candidate['after'])
+            evidence_changed = evidence_signature(old) != evidence_signature(event)
+            if source_changed:
+                history_records.append(candidate)
+                notification_changes.add(key)
+            elif not old.get('match_explanation') and event.get('match_explanation'):
+                history_records.append(history_record('snapshot', event, old, saved_at, 'baseline'))
+            elif evidence_changed:
+                history_records.append(candidate)
+    history_records.extend(history_record(action, event, previous.get(event.get('event_key')), saved_at)
+                           for action, event in departures)
+    notification_changes.update(event['event_key'] for _action, event in departures)
+    return history_records, notification_changes
+
+
 async def scan_source(app, source):
     if publication.KEY in app and not app[publication.KEY].snapshot().allows(source, "collect"):
         return {"ok": True, "source": source, "skipped": True, "publication_restricted": True}
@@ -1618,33 +1649,9 @@ async def scan_source(app, source):
                                   if event_source(event) != source}
                     all_events.update(current)
                     saved_at = now_iso()
-                    history_records = []
-                    notification_changes = set()
-                    for key, event in sorted(current.items()):
-                        if event.get('verification_pending'):
-                            continue
-                        old = previous.get(key)
-                        if baseline or str(event.get('object_id')) in changed:
-                            history_records.append(history_record('snapshot', event, None, saved_at, 'baseline'))
-                        elif old is None:
-                            action = 'cancelled' if event.get('revoked') else 'new'
-                            history_records.append(history_record(action, event, None, saved_at))
-                            notification_changes.add(key)
-                        else:
-                            candidate = history_record('cancelled' if event.get('revoked') and not old.get('revoked') else 'updated',
-                                                       event, old, saved_at)
-                            source_changed = source_signature(candidate['before']) != source_signature(candidate['after'])
-                            evidence_changed = evidence_signature(old) != evidence_signature(event)
-                            if source_changed:
-                                history_records.append(candidate)
-                                notification_changes.add(key)
-                            elif not old.get('match_explanation') and event.get('match_explanation'):
-                                history_records.append(history_record('snapshot', event, old, saved_at, 'baseline'))
-                            elif evidence_changed:
-                                history_records.append(candidate)
-                    history_records.extend(history_record(action, event, previous.get(event.get('event_key')), saved_at)
-                                           for action, event in departures)
-                    notification_changes.update(event['event_key'] for _action, event in departures)
+                    history_records, notification_changes = scan_history(
+                        previous, current, departures, baseline, changed, saved_at
+                    )
                     new_state = deepcopy(state)
                     new_state.update(saved_at=saved_at, events=all_events)
                     geometries = new_state.setdefault("source_geometries", {})
@@ -2764,9 +2771,14 @@ async def startup(app):
         await refresh(app[CONFIG_PATH_KEY].parent, application=app)
         async def scenario_clock():
             while True:
-                await asyncio.sleep(3600)
-                async with app[OBJECTS_LOCK_KEY]:
-                    await refresh(app[CONFIG_PATH_KEY].parent, application=app)
+                await asyncio.sleep(5)
+                try:
+                    async with app[OBJECTS_LOCK_KEY]:
+                        await refresh(app[CONFIG_PATH_KEY].parent, application=app)
+                    app[community.SCENARIO_ERROR]["active"] = False
+                except (ValueError, OSError, EngineStoreError, sqlite3.Error):
+                    app[community.SCENARIO_ERROR]["active"] = True
+                    logger.exception("Nie udało się odświeżyć scenariusza demo")
         app[SCANNER_TASK_KEY] = asyncio.create_task(scenario_clock())
         return
     timeout = aiohttp.ClientTimeout(total=app[CONFIG_KEY]["request_timeout_seconds"])
@@ -2876,8 +2888,9 @@ def create_app(
         logger.error("Nie udało się odświeżyć eksportu state.json: %s", engine_store.export_error)
     initial_events = state.get("events", {})
 
-    app = web.Application(middlewares=[community.guard(config["profile"]), public_origin.redirect_middleware(), admin_auth.security_middleware, request_metrics_middleware, publication.middleware])
+    app = web.Application(middlewares=[community.guard(config["profile"], lambda: app[STATE_KEY].get("demo_scenario")), public_origin.redirect_middleware(), admin_auth.security_middleware, request_metrics_middleware, publication.middleware])
     admin_auth.register(app)
+    app[community.SCENARIO_ERROR] = {"active": False}
     app[publication.KEY] = policy
     app[CONFIG_KEY] = config
     app[CONFIG_PATH_KEY] = config_path
@@ -2950,6 +2963,10 @@ def create_app(
     refresh_runtime_health(app)
     app.router.add_get("/", index_handler)
     app.router.add_get("/readme", readme_handler)
+    if config["profile"] == "demo":
+        async def scenario_page(request):
+            return await community.html_response(WEB_DIR / "demo-scenario.html", "demo")
+        app.router.add_get("/scenariusz", scenario_page)
     app.router.add_get("/readme/", readme_redirect_handler)
     app.router.add_get("/snut", snut_redirect_handler)
     app.router.add_get("/SNUT", snut_redirect_handler)
@@ -3085,9 +3102,6 @@ def main():
         objects = load_objects(data/'objects.json', config['teryt_locations'])
         if any(str(o['id']).startswith('demo-') or str(o['city_sym']).startswith('990') for o in objects):
             parser.error('Danych demonstracyjnych nie wolno wysyłać do rzeczywistych źródeł.')
-    if args.profile == 'demo':
-        from tools.init_demo import refresh
-        asyncio.run(refresh(data))
     web.run_app(create_app(data/'config.json', data/'state.json', snut_dir=args.snut_dir,
                            start_scanner=args.profile == 'live'),
                 host=public_origin.bind_hosts(args.host), port=args.port)

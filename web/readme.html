@@ -1,4 +1,4 @@
-<!-- Generowane przez tools/render_readme.py; SHA-256: b81aa86d8918073d9a0ded09cdb6ca890d6b982987a7ef931185710d8200129d -->
+<!-- Generowane przez tools/render_readme.py; SHA-256: a879e58ef9a287fe8fc5960f7ba9623b1a178045fa3ddbfef4a4a94b383b0a5f -->
 <!doctype html>
 <html lang="pl">
 <head>
@@ -39,7 +39,7 @@
 <main class="readme-main"><article class="readme-card"><h1>Monitor OSD Community</h1>
 <p>Rozwijam Monitor OSD Community jako otwarty projekt do śledzenia komunikatów o awariach i planowanych przerwach w dostarczaniu energii elektrycznej. Silnik obsługuje formaty pięciu operatorów systemów dystrybucyjnych (OSD). Są to PGE Dystrybucja, TAURON Dystrybucja, ENERGA-OPERATOR, ENEA Operator i Stoen Operator.</p>
 <p><strong>Demo online (dane symulowane, <code>v0.1.3-alpha</code>):</strong> <a href="https://osd-demo.bieda.it/">osd-demo.bieda.it</a> | <a href="https://github.com/Ankudev/Monitor_OSD_Community/releases/tag/v0.1.3-alpha">Wydanie <code>v0.1.3-alpha</code></a> | <a href="https://github.com/Ankudev/Monitor_OSD_Community/blob/main/CHANGELOG.md">Historia zmian</a></p>
-<p><strong>Wersja <code>0.1.3-alpha</code> domyślnie działa w profilu demonstracyjnym i pokazuje zdarzenia symulowane.</strong> Projekt nie jest oficjalnym serwisem operatorów. Dopasowanie komunikatu nie jest pomiarem napięcia ani potwierdzeniem braku zasilania. Nie podejmuj na tej podstawie decyzji dotyczących bezpieczeństwa pracy przy instalacji elektrycznej.</p>
+<p><strong>Wersja <code>0.2.0-alpha</code> domyślnie działa w profilu demonstracyjnym i pokazuje zdarzenia symulowane.</strong> Projekt nie jest oficjalnym serwisem operatorów. Dopasowanie komunikatu nie jest pomiarem napięcia ani potwierdzeniem braku zasilania. Nie podejmuj na tej podstawie decyzji dotyczących bezpieczeństwa pracy przy instalacji elektrycznej.</p>
 <h2>Co można zobaczyć</h2>
 <ol>
 <li>Mapa i katalog 16 przykładowych miejscowości z całej Polski</li>
@@ -73,7 +73,7 @@ python3 -m venv .venv
 <pre><code class="language-bash">python tools/init_demo.py --data-dir .runtime/drugie-demo
 python app.py --profile demo --data-dir .runtime/drugie-demo --port 8081
 </code></pre>
-<p>Terminy scenariusza odnawiają się przy uruchomieniu i podczas pracy demo. Historia początkowa pozostaje oznaczona jako symulacja. Zmiana profilu wymaga osobnego katalogu danych.</p>
+<p>Otwórz Przebieg symulacji z banera demo. Co 15 minut rozpoczyna się kolejny cykl syntetycznego komunikatu, a restart wznawia zapisany przebieg. Historia tych cykli jest przechowywana przez 7 dni. Zmiana profilu wymaga osobnego katalogu danych.</p>
 <h2>Profile i dane</h2>
 <table>
 <thead>
@@ -104,7 +104,7 @@ python app.py --profile demo --data-dir .runtime/drugie-demo --port 8081
 <p>Do zbudowania pulpitu potrzebujesz Gita, Node.js 22 i Corepacka. Narzędzie pobiera określoną wersję Homera oraz wersje zależności zapisane w pliku blokady (lockfile).</p>
 <pre><code class="language-bash">python -m pip install -r requirements-dev.txt
 npm install --global corepack@0.34.6
-python tools/build_snut.py --release-id community-0.1.3-alpha
+python tools/build_snut.py --release-id community-0.2.0-alpha
 </code></pre>
 <p>Po uruchomieniu aplikacji pulpit jest dostępny pod <code>/snut/</code>. Paczki wydań zawierają gotowy pulpit. Jeśli w instalacji ze źródeł pulpit nie został zbudowany, strona SNUT wyświetla komunikat o niedostępności. Mapa i API mogą nadal działać.</p>
 <h2>Instalacja z paczki wydania</h2>

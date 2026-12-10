@@ -8,6 +8,8 @@ import html
 from aiohttp import web
 
 NOTICE = 'Dane demonstracyjne. Nie są rzeczywistymi komunikatami o przerwach w zasilaniu.'
+SCENARIO_EVENT_PREFIX = "community-scenario-"
+SCENARIO_ERROR = web.AppKey("demo_scenario_error", dict)
 PROFILES = ('demo', 'local', 'live')
 
 
@@ -17,7 +19,7 @@ async def html_response(path, mode, *, headers=None):
         return web.FileResponse(path, headers=headers)
     text = await asyncio.to_thread(path.read_text, encoding='utf-8')
     note = ('<aside id="community-demo-notice" role="note">' + html.escape(NOTICE)
-            + ' Punkty miejscowości są orientacyjne; przypisania operatorów należą do scenariusza.</aside>')
+            + ' Punkty miejscowości są orientacyjne; przypisania operatorów należą do scenariusza. <a href="/scenariusz">Zobacz przebieg symulacji</a>.</aside>')
     if '<body>' in text:
         text = text.replace('<body>', '<body class="community-demo">' + note, 1)
     else:
@@ -36,7 +38,7 @@ def validate_demo_config(config):
         raise ValueError('Demo wymaga wyłączonej wysyłki i usług lokalizacyjnych.')
 
 
-def guard(mode):
+def guard(mode, scenario=lambda: None):
     profile(mode)
 
     @web.middleware
@@ -48,8 +50,9 @@ def guard(mode):
         elif request.path == '/api/community':
             if request.method not in ('GET', 'HEAD'):
                 raise web.HTTPMethodNotAllowed(request.method, ['GET', 'HEAD'])
-            response = web.json_response({'name': 'Monitor OSD Community', 'version': '0.1.3-alpha',
+            response = web.json_response({'name': 'Monitor OSD Community', 'version': '0.2.0-alpha',
                                       'profile': mode, 'demo': mode == 'demo',
+                                      **({'scenario': scenario(), 'scenario_error': request.app[SCENARIO_ERROR]['active']} if mode == 'demo' else {}),
                                       'notice': NOTICE if mode == 'demo' else '',
                                       'repository': 'https://github.com/Ankudev/Monitor_OSD_Community'},
                                      headers={'Cache-Control': 'no-store'})

@@ -68,6 +68,49 @@ async def refresh(root, now=None, application=None):
     now = now or datetime.now(timezone.utc)
     root = Path(root)
     objects = json.loads((root/'objects.json').read_text(encoding='utf-8'))
+    from demo_scenario import advance
+    store = application[app.ENGINE_STORE_KEY] if application is not None else EngineStore(root/'data/engine.sqlite3', root/'state.json')
+    try:
+        previous = application[app.STATE_KEY] if application is not None else store.load_or_migrate(app.empty_state)[0]
+        config = application[app.CONFIG_KEY] if application is not None else {
+            'teryt_locations': objects,
+            'location_profiles': app.build_location_profiles(objects, root/'data/teryt.db'),
+        }
+        result = advance(previous, now, config, SOURCE)
+        if result is None:
+            return
+        current, missing, history, position = result
+        events = background_events(objects, datetime.fromisoformat(position['cycle_started_at']))
+        if not previous['events']:
+            history = [history_record('new', event, None, now.isoformat()) for event in events.values()] + history
+        events.update(current)
+        state = dict(previous, saved_at=now.isoformat(), events=events, demo=True,
+                     demo_scenario=position, demo_scenario_missing=missing,
+                     sources={source: {'last_success_at': now.isoformat(), 'last_attempt_at': now.isoformat(),
+                                       'source_event_count': 2, 'error': None} for source in publication.OPERATORS})
+        for source, health in state['sources'].items():
+            health['matched_event_count'] = sum(event['source'] == source for event in events.values())
+        if not position['complete']:
+            health = state['sources']['pge']
+            health['last_success_at'] = position['last_complete_at']
+            health['error'] = 'Niepełny odczyt w symulacji.'
+        if application is None:
+            await store.write_state(state, history_records=history)
+        else:
+            await app.persist_state(application, state, history_records=history)
+            application[app.STATE_KEY].update(state)
+            application[app.RUNTIME_KEY]['events'] = events
+            for source, values in state['sources'].items():
+                application[app.RUNTIME_KEY]['sources'][source].update(values)
+            app.refresh_runtime_health(application)
+    finally:
+        if application is None:
+            await store.close()
+
+
+def background_events(objects, now):
+    """Przykłady pięciu operatorów poza scenariuszem głównym."""
+    import app
     events = {}
     labels = ['Zdarzenie aktywne', 'Planowane wyłączenie', 'Zdarzenie zakończone', 'Odwołany komunikat', 'Dopasowanie niepewne']
     for i, obj in enumerate(objects[:10]):
@@ -92,25 +135,7 @@ async def refresh(root, now=None, application=None):
         evidence = matching_evidence(events[key], obj, 'text_address', decision)
         events[key]['match_evidence'] = evidence
         events[key]['match_explanation'] = explain(decision, evidence, 'community-demo-1')
-    store = application[app.ENGINE_STORE_KEY] if application is not None else EngineStore(root/'data/engine.sqlite3', root/'state.json')
-    try:
-        previous = application[app.STATE_KEY] if application is not None else store.load_or_migrate(app.empty_state)[0]
-        state = {'saved_at': now.isoformat(), 'events': events, 'demo': True,
-                     'sources': {source: {'last_success_at': now.isoformat(), 'last_attempt_at': now.isoformat(),
-                                           'source_event_count': 2, 'error': None} for source in publication.OPERATORS}}
-        history = [history_record('new', event, None, now.isoformat()) for event in events.values()] if not previous['events'] else []
-        if application is None:
-            await store.write_state(state, history_records=history)
-        else:
-            await app.persist_state(application, state, history_records=history)
-            application[app.STATE_KEY] = state
-            application[app.RUNTIME_KEY]['events'] = events
-            for source, values in state['sources'].items():
-                application[app.RUNTIME_KEY]['sources'][source].update(values)
-            app.refresh_runtime_health(application)
-    finally:
-        if application is None:
-            await store.close()
+    return events
 
 
 if __name__ == '__main__':
