@@ -43,8 +43,8 @@ async function update() {
       const dates = after.start_at && after.stop_at ?
         " Termin od " + clock.format(new Date(after.start_at)) + " do " +
         clock.format(new Date(after.stop_at)) + "." : "";
-      const explanation = after.match_evidence?.point_confirmed === false ?
-        " Dopasowanie do lokalizacji wymaga sprawdzenia." : "";
+      const explanation = after.match_explanation?.basis === "proximity" ?
+        " Dopasowanie opiera się na bliskości orientacyjnego punktu. Zasięg przerwy wymaga sprawdzenia." : "";
       row.textContent = label + ". Zapis " + clock.format(new Date(entry.recorded_at)) + "." + dates + explanation;
       return row;
     }));
