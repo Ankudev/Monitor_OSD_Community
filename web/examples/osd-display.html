@@ -10,7 +10,7 @@
 </head>
 <body>
   <div class="box">
-    <h1>Stan obiektu OSD</h1>
+    <h1>Komunikaty OSD dotyczące obiektu</h1>
     <label>ID obiektu<input id="objectId" placeholder="Wklej object_id z /api/v1/objects"></label>
     <button id="load">Pobierz dane</button>
     <p id="message">Podaj ID obiektu.</p>
@@ -31,8 +31,8 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error?.message || 'Błąd HTTP ' + response.status);
         message.textContent = (data.demo ? data.notice + ' ' : '') + data.message;
-        freshness.textContent = `Stan danych: ${OsdEventView.dataStatus(data.data_status)}; ostatni poprawny odczyt: ${OsdEventView.formatDate(data.last_success_at)}`;
-        details.textContent = `Zdarzenia: ${data.outage_count ?? 'brak danych'}\nPlanowane teraz: ${data.planned_now_count ?? 'brak danych'}\nPlanowane później: ${data.planned_future_count ?? 'brak danych'}\nNastępny odczyt za: ${data.poll_after_seconds} s`;
+        freshness.textContent = `Stan danych: ${OsdEventView.dataStatus(data.data_status)}. Ostatni poprawny odczyt: ${OsdEventView.formatDate(data.last_success_at)}`;
+        details.textContent = `Zdarzenia: ${data.outage_count ?? 'brak danych'}\nPlanowane w bieżącym przedziale: ${data.planned_now_count ?? 'brak danych'}\nPlanowane później: ${data.planned_future_count ?? 'brak danych'}\nNastępny odczyt za: ${data.poll_after_seconds} s`;
       } catch (error) { message.textContent = `Nie udało się pobrać danych: ${error.message}`; }
     }
     document.querySelector('#load').addEventListener('click', load);

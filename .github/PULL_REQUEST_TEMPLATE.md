@@ -1,6 +1,6 @@
 ## Zmiana dla użytkownika
 
-Opisz problem i wynik zmiany. Własną ukończoną pracę opisz w pierwszej osobie czasu przeszłego.
+Opisz problem i wynik zmiany. Własną ukończoną pracę opisz w pierwszej osobie liczby pojedynczej i w czasie przeszłym.
 
 ## Weryfikacja
 
