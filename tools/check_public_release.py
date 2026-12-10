@@ -5,6 +5,8 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+TEXT_SUFFIXES = {'.cjs', '.css', '.html', '.js', '.json', '.md', '.mjs', '.py',
+                 '.service', '.txt', '.vue', '.yaml', '.yml'}
 FORBIDDEN = ['em'+'itel', 'radio'+'polska', 'srv26-'+'30130', 'andrzej'+'130',
              'pge-'+'powiadomienia', 'monitor-osd'+'.bieda.it']
 
@@ -21,7 +23,11 @@ def check():
         try:
             text = path.read_text(encoding='utf-8-sig')
         except UnicodeError:
+            if path.suffix in TEXT_SUFFIXES and not name.startswith('web/vendor/'):
+                errors.append((name, 'Plik tekstowy musi być zapisany w UTF-8'))
             continue
+        if path.suffix in TEXT_SUFFIXES and not name.startswith('web/vendor/') and chr(0xfffd) in text:
+            errors.append((name, 'Znak zastępczy w pliku tekstowym'))
         if name not in {'tools/check_public_release.py'} and any(value in text.casefold() for value in FORBIDDEN):
             errors.append((name, 'Pozostałość wykluczonej integracji lub wdrożenia'))
         if re.search(r'-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}', text):
